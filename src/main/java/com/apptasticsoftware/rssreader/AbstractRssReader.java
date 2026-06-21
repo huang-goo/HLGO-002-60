@@ -954,7 +954,6 @@ public abstract class AbstractRssReader<C extends Channel, I extends Item> {
     }
 
     private HttpClient createHttpClient() {
-        HttpClient client;
         try {
             var context = SSLContext.getInstance("TLSv1.3");
             context.init(null, null, null);
@@ -965,16 +964,10 @@ public abstract class AbstractRssReader<C extends Channel, I extends Item> {
             if (connectionTimeout.toMillis() > 0) {
                 builder.connectTimeout(connectionTimeout);
             }
-            client = builder.build();
+            return builder.build();
         } catch (NoSuchAlgorithmException | KeyManagementException e) {
-            var builder = HttpClient.newBuilder()
-                    .followRedirects(HttpClient.Redirect.ALWAYS);
-            if (connectionTimeout.toMillis() > 0) {
-                builder.connectTimeout(connectionTimeout);
-            }
-            client = builder.build();
+            throw new IllegalStateException("Failed to initialize SSL context", e);
         }
-        return client;
     }
 
 }
